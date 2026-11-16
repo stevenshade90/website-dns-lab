@@ -1,6 +1,59 @@
-var builder = WebApplication.CreateBuilder(args);
-var app = builder.Build();
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-app.MapGet("/", () => "Hello World!");
+// Services/Logging added to the Builder, then actually need to be added to the pipeline
+builder.Services.AddProblemDetails();
+builder.Services.AddHttpLogging(opts => opts.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestProperties);
+builder.Logging.AddFilter("Microsoft.AspNetCore.HttpLogging", LogLevel.Information);
+
+builder.Services.AddHealthChecks();
+builder.Services.AddRazorPages();
+
+WebApplication app = builder.Build();
+
+app.UseStaticFiles();
+app.UseStatusCodePages();
+app.UseRouting();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/error");
+}
+else
+{
+    app.UseHttpLogging();
+    app.UseDeveloperExceptionPage();
+}
+
+List<string> names = new List<string>() { "steve", "Tim", "Jeff" };
+
+
+// Endpoint registration (endpoint handler = () => { ... })
+app.MapGet("/test", () => "Hello World!");
+app.MapGet("/about", () => "About page");
+app.MapGet("/error", () => "An error occurred.");
+app.MapGet("/name/{person=Tim}", (string person) =>
+    names.Contains(person)
+    ? TypedResults.Ok(person)
+    : Results.Problem(statusCode: 404));
+    //.AddEndpointFilter<ValidationHelper>();
+app.MapHealthChecks("/healthz");
+app.MapRazorPages();
 
 app.Run();
+
+class ValidationHelper : IEndpointFilter
+{
+    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        var name = context.GetArgument<string>(0);
+        if (string.IsNullOrEmpty(name) || !name.StartsWith('s'))
+        {
+            return Results.ValidationProblem(
+                new Dictionary<string, string[]>
+                {
+                    { "name", new[] { "Invalid name. Must start with s" } }
+                });
+        }
+        return await next(context);
+    }
+}
