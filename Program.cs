@@ -10,6 +10,12 @@ builder.Logging.AddFilter("Microsoft.AspNetCore.HttpLogging", LogLevel.Informati
 builder.Services.AddHealthChecks();
 builder.Services.AddRazorPages();
 
+builder.Services.Configure<RouteOptions>(options =>
+{
+    options.LowercaseUrls = true;
+    options.AppendTrailingSlash = true;
+});
+
 WebApplication app = builder.Build();
 
 app.UseStaticFiles();
@@ -31,7 +37,17 @@ List<string> names = new List<string>() { "steve", "mark", "jim" };
 
 // Endpoint registration (endpoint handler = () => { ... })
 app.MapGet("/", () => "Hello World!");
-app.MapGet("/about", () => "About page");
+
+app.MapGet("/ABOUT/{name}", (string name) => $"About page for {name}").WithName("About");
+app.MapGet("/links", (LinkGenerator linkGenerator) =>
+{
+    string aboutLink = linkGenerator.GetPathByName("About", new { name = "JEREMY"})!;
+    return $"New link => {aboutLink}";
+});
+
+app.MapGet("/redirection", () => Results.RedirectToRoute("About", new { name = "John"}));
+
+
 app.MapGet("/error", () => "An error occurred.");
 app.MapGet("/name/{person=Tom}", (string person) =>
     names.Contains(person)
