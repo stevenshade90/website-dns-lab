@@ -1,3 +1,5 @@
+using System.Text;
+
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Services/Logging added to the Builder, then actually need to be added to the pipeline
@@ -24,19 +26,40 @@ else
     app.UseDeveloperExceptionPage();
 }
 
-List<string> names = new List<string>() { "steve", "Tim", "Jeff" };
+List<string> names = new List<string>() { "steve", "mark", "jim" };
 
 
 // Endpoint registration (endpoint handler = () => { ... })
-app.MapGet("/test", () => "Hello World!");
+app.MapGet("/", () => "Hello World!");
 app.MapGet("/about", () => "About page");
 app.MapGet("/error", () => "An error occurred.");
-app.MapGet("/name/{person=Tim}", (string person) =>
+app.MapGet("/name/{person=Tom}", (string person) =>
     names.Contains(person)
     ? TypedResults.Ok(person)
     : Results.Problem(statusCode: 404));
-    //.AddEndpointFilter<ValidationHelper>();
-app.MapHealthChecks("/healthz");
+//.AddEndpointFilter<ValidationHelper>();
+app.MapGet("/constraint/{id:max(10)?}", (int? id) =>
+    id > 0
+    ? $"Testing constraint with ID: {id}"
+    : $"Cant be {(id == null ? "empty" : id)}");
+
+app.MapGet("/constraint/{**others}", (string others) =>
+{
+    string[] parts = others.Split('/');
+    StringBuilder sb = new StringBuilder();
+
+    sb.AppendLine("Here are all the parts");
+    int i = 1;
+    foreach (var part in parts)
+    {
+        sb.AppendLine($"\tPart {i++}: {part}");
+    }
+    return sb.ToString();
+
+
+});
+
+app.MapHealthChecks("/health");
 app.MapRazorPages();
 
 app.Run();
