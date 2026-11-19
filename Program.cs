@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Mvc;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -34,9 +35,13 @@ else
 
 List<string> names = new List<string>() { "steve", "mark", "jim" };
 
-
 // Endpoint registration (endpoint handler = () => { ... })
 app.MapGet("/", () => "Hello World!");
+
+app.MapGet("test/{id:int}/name",
+    ([FromRoute] int id,
+     [FromQuery] string name) 
+     => $"Test page with ID: {id} and name: {name}");
 
 app.MapGet("/ABOUT/{name}", (string name) => $"About page for {name}").WithName("About");
 app.MapGet("/links", (LinkGenerator linkGenerator) =>
@@ -49,7 +54,7 @@ app.MapGet("/redirection", () => Results.RedirectToRoute("About", new { name = "
 
 
 app.MapGet("/error", () => "An error occurred.");
-app.MapGet("/name/{person=Tom}", (string person) =>
+app.MapGet("/name/{person}", (string person) =>
     names.Contains(person)
     ? TypedResults.Ok(person)
     : Results.Problem(statusCode: 404));
@@ -75,10 +80,28 @@ app.MapGet("/constraint/{**others}", (string others) =>
 
 });
 
+app.MapGet("/personObject/{id}", (Person id) => $"Person object with ID: {id}");
+
 app.MapHealthChecks("/health");
 app.MapRazorPages();
 
 app.Run();
+
+public record struct Person(int Id) 
+{
+    public static bool TryParse(string? s, out Person result)
+    {
+        if ((!string.IsNullOrEmpty(s))
+            && int.TryParse(s, out int id))
+        {
+            result = new Person(id);
+            return true;
+        }
+        result = default;
+        return false;
+    }
+    public override string ToString() => Id.ToString();
+}
 
 class ValidationHelper : IEndpointFilter
 {
