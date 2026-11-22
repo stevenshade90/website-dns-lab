@@ -6,6 +6,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // Services/Logging added to the Builder, then actually need to be added to the pipeline
 builder.Services.AddProblemDetails();
 builder.Services.AddHttpLogging(opts => opts.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestProperties);
+builder.Services.AddApplicationInsightsTelemetry();
 builder.Logging.AddFilter("Microsoft.AspNetCore.HttpLogging", LogLevel.Information);
 
 builder.Services.AddHealthChecks();
