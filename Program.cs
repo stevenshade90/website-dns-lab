@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
+using Azure.Identity;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -80,6 +81,9 @@ app.MapGet("/constraint/{**others}", (string others) =>
 
 
 });
+
+app.MapGet("/array", 
+    ([FromQuery(Name = "id")] Person[] ids) => $"Received {ids.Length} values");
 
 app.MapGet("/personObject/{id}", (Person id) => $"Person object with ID: {id}");
 

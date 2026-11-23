@@ -5,9 +5,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>website_app_lab</RootNamespace>
+    <UserSecretsId>a3c1ab67-f48f-41e9-b6aa-8d192e834478</UserSecretsId>
+    <ApplicationInsightsResourceId>/subscriptions/d27d260b-cea0-49ef-bcb6-9fe77d0ba891/resourceGroups/website-practice/providers/microsoft.insights/components/stevenshademusic-appinsight1</ApplicationInsightsResourceId>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.13.2" />
     <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="3.2.0" />
   </ItemGroup>
 
