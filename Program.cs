@@ -9,8 +9,8 @@ builder.Services.AddHttpLogging(opts => opts.LoggingFields = Microsoft.AspNetCor
 builder.Services.AddApplicationInsightsTelemetry();
 builder.Logging.AddFilter("Microsoft.AspNetCore.HttpLogging", LogLevel.Information);
 
-builder.Services.AddHealthChecks();
-builder.Services.AddRazorPages();
+//builder.Services.AddHealthChecks();
+//builder.Services.AddRazorPages();
 
 builder.Services.Configure<RouteOptions>(options =>
 {
@@ -20,7 +20,7 @@ builder.Services.Configure<RouteOptions>(options =>
 
 WebApplication app = builder.Build();
 
-app.UseStaticFiles();
+//app.UseStaticFiles();
 app.UseStatusCodePages();
 app.UseRouting();
 
@@ -83,8 +83,8 @@ app.MapGet("/constraint/{**others}", (string others) =>
 
 app.MapGet("/personObject/{id}", (Person id) => $"Person object with ID: {id}");
 
-app.MapHealthChecks("/health");
-app.MapRazorPages();
+//app.MapHealthChecks("/health");
+//app.MapRazorPages();
 
 app.Run();
 
